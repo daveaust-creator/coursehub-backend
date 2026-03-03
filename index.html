@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Büscher GmbH – Coming Soon</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg:       #0a0a0a;
+      --surface:  #2a2a2a;
+      --accent:   #6abf3a;
+      --text:     #e8e8e8;
+      --muted:    #888;
+      --radius:   8px;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem 1.25rem;
+      animation: fadeIn 1.2s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Decorative top bar ── */
+    .accent-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: barGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes barGlow {
+      from { opacity: 0.6; }
+      to   { opacity: 1; }
+    }
+
+    /* ── Main card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(106, 191, 58, 0.06);
+    }
+
+    /* ── Logo ── */
+    .logo-wrap {
+      margin-bottom: 2.25rem;
+    }
+
+    .logo-wrap img {
+      max-width: 220px;
+      width: 100%;
+      height: auto;
+      /* subtle glow on logo */
+      filter: drop-shadow(0 0 12px rgba(106, 191, 58, 0.25));
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 48px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin: 0 auto 2rem;
+    }
+
+    /* ── Headlines ── */
+    .headline {
+      font-size: clamp(1rem, 3.5vw, 1.2rem);
+      font-weight: 600;
+      line-height: 1.55;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .subline {
+      font-size: clamp(0.875rem, 2.5vw, 0.975rem);
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 2.25rem;
+    }
+
+    /* ── Contact row ── */
+    .contact {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.925rem;
+      color: var(--muted);
+      padding: 0.85rem 1.25rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid #333;
+      border-radius: var(--radius);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+    }
+
+    .contact-item a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .contact-item a:hover {
+      color: var(--accent);
+    }
+
+    /* inline SVG icons */
+    .icon {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      fill: var(--accent);
+    }
+
+    .sep {
+      color: #444;
+    }
+
+    /* ── Footer impressum link ── */
+    .footer {
+      margin-top: 2.5rem;
+      font-size: 0.8rem;
+      color: #555;
+    }
+
+    .footer button {
+      background: none;
+      border: none;
+      color: #555;
+      font-size: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.2s;
+      padding: 0;
+    }
+
+    .footer button:hover {
+      color: var(--accent);
+    }
+
+    /* ── Modal ── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 1000;
+      animation: fadeIn 0.25s ease both;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 14px;
+      padding: 2rem 2rem 1.75rem;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+      position: relative;
+      animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0)   scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.875rem;
+      border-bottom: 1px solid #2e2e2e;
+    }
+
+    .modal-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      line-height: 1;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+      background: #2a2a2a;
+    }
+
+    .modal-body {
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: #bbb;
+    }
+
+    .modal-body p {
+      margin-bottom: 0.35rem;
+    }
+
+    .modal-body .block {
+      margin-bottom: 1rem;
+    }
+
+    .modal-body .block:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-body .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #555;
+      margin-bottom: 0.2rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 420px) {
+      .card {
+        padding: 2rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="accent-bar"></div>
+
+  <main class="card" role="main">
+
+    <!-- Logo -->
+    <div class="logo-wrap">
+      <img src="logo.png" alt="Büscher GmbH Logo" />
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Copy -->
+    <p class="headline">Unsere neue Website ist in Kürze für Sie verfügbar.</p>
+    <p class="subline">Wir freuen uns darauf, Sie bald hier begrüßen zu dürfen.</p>
+
+    <!-- Contact -->
+    <div class="contact" aria-label="Kontaktdaten">
+      <span class="contact-item">
+        <!-- Phone icon -->
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24
+                   c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1
+                   C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1
+                   c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02L6.62 10.79z"/>
+        </svg>
+        <a href="tel:+4917615897857">0176 15897857</a>
+      </span>
+
+      <span class="sep" aria-hidden="true">|</span>
+
+      <span class="contact-item">
+        <!-- Email icon -->
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6
+                   a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+        </svg>
+        <a href="mailto:info@buescher-elektro.de">info@buescher-elektro.de</a>
+      </span>
+    </div>
+
+  </main>
+
+  <!-- Impressum link -->
+  <footer class="footer" role="contentinfo">
+    <button type="button" onclick="openModal()" aria-haspopup="dialog">Impressum</button>
+  </footer>
+
+  <!-- Impressum Modal -->
+  <div
+    class="modal-backdrop"
+    id="modalBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Impressum"
+    onclick="handleBackdropClick(event)"
+  >
+    <div class="modal" id="modalBox">
+      <div class="modal-header">
+        <h2>Impressum</h2>
+        <button class="close-btn" type="button" onclick="closeModal()" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" fill="none"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="block">
+          <p class="label">Angaben gemäß § 5 TMG</p>
+          <p><strong>Büscher GmbH</strong></p>
+          <p>Schulstraße 9</p>
+          <p>59368 Werne</p>
+        </div>
+
+        <div class="block">
+          <p class="label">Kontakt</p>
+          <p>Tel.: <a href="tel:+4917615897857" style="color:inherit">0176 15897857</a></p>
+          <p>E-Mail: <a href="mailto:info@buescher-elektro.de" style="color:inherit">info@buescher-elektro.de</a></p>
+        </div>
+
+        <div class="block">
+          <p class="label">Vertretungsberechtigter</p>
+          <p>Geschäftsführer: Uwe Büscher</p>
+        </div>
+
+        <div class="block">
+          <p class="label">Handelsregister</p>
+          <p>HRB 18057</p>
+          <p>Registergericht: Amtsgericht Dortmund</p>
+        </div>
+
+        <div class="block">
+          <p class="label">Umsatzsteuer-ID</p>
+          <p>DE220723258</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      // Move focus into modal for accessibility
+      document.getElementById('modalBox').querySelector('button').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleBackdropClick(e) {
+      // Close only when clicking the backdrop itself, not the modal content
+      if (e.target === document.getElementById('modalBackdrop')) {
+        closeModal();
+      }
+    }
+
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+
+</body>
+</html>
